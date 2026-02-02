@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POOKIE QUEST: THE ULTIMATE VALENTINE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        /* ----------------------------------
+           1. CORE STYLES & THEME
+        ---------------------------------- */
+        :root {
+            --pixel-blue: #5AC8FA;
+            --pixel-green: #4CD964;
+            --pixel-pink: #FF2D55;
+            --pixel-purple: #9b59b6;
+            --pixel-yellow: #FFCC00;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Press Start 2P', cursive;
+            background: #000; color: #fff; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* ----------------------------------
+           2. SCENERY & ENVIRONMENT
+        ---------------------------------- */
+        #world-container {
+            position: relative; width: 100%; height: 100%;
+            background: var(--pixel-blue); transition: background 2s;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .meadow {
+            position: absolute; bottom: 0; width: 100%; height: 40vh;
+            background: var(--pixel-green); border-top: 10px solid #2d9e3a;
+            z-index: 1; transition: 1s;
+        }
+
+        .sun {
+            position: absolute; top: 50px; right: 80px; width: 60px; height: 60px;
+            background: #ffff00; border-radius: 50%; box-shadow: 0 0 40px #ffff00;
+            z-index: 0; transition: 2s;
+        }
+
+        .cloud {
+            position: absolute; background: #fff; width: 100px; height: 35px;
+            border-radius: 10px; animation: drift 25s linear infinite; opacity: 0.9;
+        }
+        @keyframes drift { from { left: -150px; } to { left: 110vw; } }
+
+        /* ----------------------------------
+           3. CHARACTER & SPRITE DESIGN
+        ---------------------------------- */
+        .stage {
+            position: absolute; width: 100%; max-width: 600px;
+            height: 200px; bottom: 35vh; display: flex;
+            justify-content: space-around; align-items: flex-end; z-index: 10;
+        }
+
+        .character { position: relative; width: 60px; height: 100px; transition: 0.5s; }
+        .head { width: 44px; height: 44px; background: #ffdbac; border: 4px solid #000; position: absolute; top: 0; left: 8px; z-index: 3;}
+        .hair-p { width: 52px; height: 18px; background: #634133; position: absolute; top: -6px; left: 4px; border: 4px solid #000; z-index: 4; }
+        .hair-j { width: 52px; height: 50px; background: #ff69b4; position: absolute; top: -6px; left: 4px; border: 4px solid #000; z-index: 2; }
+        .body { width: 54px; height: 45px; border: 4px solid #000; position: absolute; top: 44px; left: 3px; z-index: 2; }
+        .p-shirt { background: #3498db; }
+        .j-shirt { background: #9b59b6; }
+        
+        .eyes { position: absolute; top: 20px; width: 100%; display: flex; justify-content: space-around; padding: 0 8px; box-sizing: border-box; }
+        .eye { width: 6px; height: 6px; background: #000; }
+
+        .bouquet { position: absolute; bottom: 10px; right: -25px; font-size: 24px; display: none; transform: rotate(-15deg); }
+        
+        #yams-sprite { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; font-size: 45px; z-index: 11; transition: 0.5s; }
+        #evil-ghost { position: absolute; left: 50%; transform: translateX(-50%); top: -200px; font-size: 90px; filter: contrast(0) brightness(0); transition: 1s; z-index: 12; opacity: 0; }
+
+        /* ----------------------------------
+           4. UI & SYSTEM BOX
+        ---------------------------------- */
+        #interface {
+            position: absolute; bottom: 20px; width: 90%; max-width: 650px;
+            background: #fff; border: 8px solid #000; padding: 20px;
+            box-shadow: 12px 12px 0 rgba(0,0,0,0.4); z-index: 100; box-sizing: border-box;
+        }
+
+        .journal-header { font-size: 8px; color: #888; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .dialogue-text { font-size: 10px; color: #000; line-height: 1.8; min-height: 60px; margin-bottom: 15px; }
+        
+        .btn-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        button {
+            font-family: 'Press Start 2P', cursive; padding: 12px; border: 4px solid #000;
+            background: #fff; cursor: pointer; font-size: 8px; transition: 0.1s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        button:hover { background: var(--pixel-yellow); }
+        button:active { transform: translate(4px, 4px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .arrow { margin-right: 10px; color: red; visibility: hidden; }
+        .active-btn .arrow { visibility: visible; }
+
+        /* ----------------------------------
+           5. OVERLAYS (LOADING/INVENTORY)
+        ---------------------------------- */
+        #loading-screen {
+            position: fixed; inset: 0; background: #000; z-index: 1000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .load-bar { width: 200px; height: 20px; border: 4px solid #fff; margin-top: 20px; }
+        #load-fill { width: 0%; height: 100%; background: var(--pixel-pink); }
+
+        #inventory-bag {
+            position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.7);
+            border: 3px solid #fff; padding: 10px; font-size: 8px; z-index: 150; display: none;
+        }
+
+        /* ----------------------------------
+           6. ANIMATIONS
+        ---------------------------------- */
+        .idle { animation: bounce 1s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+
+        .shake { animation: shakeEffect 0.2s infinite; }
+        @keyframes shakeEffect { 0% { left: 5px; } 50% { left: -5px; } 100% { left: 5px; } }
+
+        .rain { position: absolute; background: rgba(255,255,255,0.4); width: 2px; height: 15px; z-index: 5; pointer-events: none; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div style="font-size: 15px; color: var(--pixel-pink);">INITIALIZING POOKIE_QUEST.EXE</div>
+        <div class="load-bar"><div id="load-fill"></div></div>
+        <div id="load-text" style="font-size: 8px; margin-top: 10px;">LOADING ASSETS...</div>
+    </div>
+
+    <div id="world-container">
+        <div class="sun" id="main-sun"></div>
+        <div class="cloud" style="top: 10%; animation-delay: 0s;"></div>
+        <div class="cloud" style="top: 25%; animation-delay: -7s;"></div>
+        <div class="meadow" id="main-meadow"></div>
+
+        <div id="inventory-bag">
+            ITEM: <span id="inv-item">NONE</span>
+        </div>
+
+        <div class="stage">
+            <div class="character idle" id="p-char">
+                <div class="hair-p"></div>
+                <div class="head"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+                <div class="body p-shirt">
+                    <div class="bouquet" id="p-flowers">🪻🪻🪻</div>
+                </div>
+            </div>
+
+            <div id="yams-sprite" class="idle">🍠</div>
+
+            <div class="character idle" id="j-char">
+                <div class="hair-j"></div>
+                <div class="head"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+                <div class="body j-shirt"></div>
+            </div>
+        </div>
+
+        <div id="evil-ghost">👻</div>
+
+        <div id="interface">
+            <div class="journal-header">
+                <span>QUEST: VALENTINE FATE</span>
+                <span id="save-status">SAVED: 0/1 YAMS</span>
+            </div>
+            <div class="dialogue-text" id="dialogue">
+                ... System boot successful.
+            </div>
+            <div class="btn-container" id="controls">
+                <button onclick="begin()" style="grid-column: span 2;">START NEW GAME</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ----------------------------------
+           7. JAVASCRIPT GAME LOGIC
+        ---------------------------------- */
+        const dialogue = document.getElementById('dialogue');
+        const controls = document.getElementById('controls');
+        const pookie = document.getElementById('p-char');
+        const ghost = document.getElementById('evil-ghost');
+        const world = document.getElementById('world-container');
+        const yams = document.getElementById('yams-sprite');
+
+        // Initial Loading Animation
+        let loadPercent = 0;
+        const loadInt = setInterval(() => {
+            loadPercent += 2;
+            document.getElementById('load-fill').style.width = loadPercent + "%";
+            if(loadPercent === 40) document.getElementById('load-text').innerText = "CALIBRATING POOKIE HEART...";
+            if(loadPercent === 80) document.getElementById('load-text').innerText = "GENERATING MEADOW FLOWERS...";
+            if(loadPercent >= 100) {
+                clearInterval(loadInt);
+                document.getElementById('loading-screen').classList.add('hidden');
+            }
+        }, 30);
+
+        function setUI(text, btnHtml) {
+            dialogue.innerHTML = text;
+            controls.innerHTML = btnHtml;
+        }
+
+        // --- SCENE 1: THE START ---
+        function begin() {
+            setUI("POOKIE: \"Juri! I am so glad you're here. I found something special for you in the center of the meadow!\"", 
+                  `<button onclick="checkYams()" style="grid-column: span 2;">INSPECT THE YAMS</button>`);
+        }
+
+        // --- SCENE 2: THE AMBUSH ---
+        function checkYams() {
+            setUI("SYSTEM: It's the Legendary Yams. It radiates cuteness.<br><br>Wait... the air is getting cold.",
+                  `<button onclick="ambush()" style="grid-column: span 2;">...??</button>`);
+        }
+
+        function ambush() {
+            world.style.background = "#2c3e50";
+            document.getElementById('main-meadow').style.background = "#1a5e20";
+            document.getElementById('main-sun').style.background = "#555";
+            ghost.style.opacity = "1";
+            ghost.style.top = "100px";
+            yams.style.bottom = "300px"; // Kidnap!
+            
+            spawnRain();
+            
+            setUI("EVIL ENTITY: 'HAHAHA! YOUR HAPPINESS IS AN ERROR! I SHALL TAKE THIS YAMS TO THE SHADOW REALM!'",
+                  `<button onclick="pookieBattle()" style="grid-column: span 2;">POOKIE! SAVE IT!</button>`);
+        }
+
+        function spawnRain() {
+            for(let i=0; i<30; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'rain';
+                drop.style.left = Math.random() * 100 + "vw";
+                drop.style.top = Math.random() * 100 + "vh";
+                world.appendChild(drop);
+            }
+        }
+
+        // --- SCENE 3: THE BATTLE ---
+        function pookieBattle() {
+            pookie.style.transition = "0.2s";
+            pookie.style.transform = "translateX(200px) scale(1.3)";
+            
+            setTimeout(() => {
+                ghost.style.top = "-500px";
+                yams.style.bottom = "10px";
+                world.style.background = "#e67e22"; // Sunset
+                document.querySelectorAll('.rain').forEach(r => r.remove());
+                document.getElementById('save-status').innerText = "SAVED: 1/1 YAMS";
+                
+                setUI("POOKIE: 'NOT ON MY WATCH! This Yams belongs to Juri!' <br><br>The shadow has been defeated.",
+                      `<button onclick="proposalIntro()" style="grid-column: span 2;">CONTINUE ADVENTURE</button>`);
+            }, 600);
+        }
+
+        // --- SCENE 4: THE MEMORY QUIZ ---
+        function proposalIntro() {
+            pookie.style.transform = "translateX(0) scale(1)";
+            setUI("POOKIE: 'Whew. Juri, before I ask my final question... I need to make sure you're the real one. Who am I to you?'",
+                  `<button onclick="wrong()">Just a guy</button>
+                   <button onclick="correctQuiz()">My Pookie</button>`);
+        }
+
+        function wrong() {
+            setUI("POOKIE: 'Ouch... that hurt more than the ghost. Try again!'",
+                  `<button onclick="proposalIntro()" style="grid-column: span 2;">RETRY ANSWER</button>`);
+        }
+
+        function correctQuiz() {
+            setUI("POOKIE: 'Correct! You really are my Juri. Okay... it's time.'",
+                  `<button onclick="askQuestion()" style="grid-column: span 2;">(A) LISTEN</button>`);
+        }
+
+        // --- SCENE 5: THE PROPOSAL & TRAP ---
+        function askQuestion() {
+            setUI("POOKIE: 'Juri, will you be my Valentine?'",
+                  `<button onclick="fakeNo()">NO</button>
+                   <button onclick="fakeNo()">NO</button>`);
+        }
+
+        function fakeNo() {
+            pookie.style.filter = "grayscale(1)";
+            setUI("POOKIE: 'Why 'No'? Don't you love me? 😭 The game is glitching...'",
+                  `<button onclick="restartTrap()" style="grid-column: span 2;">RESTART SYSTEM</button>`);
+        }
+
+        function restartTrap() {
+            pookie.style.filter = "none";
+            world.style.background = var(--pixel-blue);
+            setUI("POOKIE: 'Okay, let's try this one last time! Juri, will you be my Valentine?'",
+                  renderFinalBtns(false));
+        }
+
+        function renderFinalBtns(yesActive) {
+            const html = `
+                <button class="${yesActive ? 'active-btn' : ''}" onclick="victory()">
+                    <span class="arrow">▶</span> YES
+                </button>
+                <button id="no-trap" class="${!yesActive ? 'active-btn' : ''}" onmouseover="swap(true)">
+                    <span class="arrow">▶</span> NO
+                </button>`;
+            controls.innerHTML = html;
+        }
+
+        function swap(val) {
+            renderFinalBtns(val);
+            const nt = document.getElementById('no-trap');
+            nt.style.position = 'fixed';
+            nt.style.left = Math.random() * 80 + "vw";
+            nt.style.top = Math.random() * 80 + "vh";
+        }
+
+        // --- SCENE 6: THE TRUE ENDING ---
+        function victory() {
+            document.getElementById('p-flowers').style.display = "block";
+            pookie.style.transform = "translateX(100px)";
+            document.getElementById('inventory-bag').style.display = "block";
+            document.getElementById('inv-item').innerText = "PURPLE FLOWERS";
+            
+            setUI("POOKIE: 'YES! I am now the luckiest boyfriend ever! These purple flowers are for you Juri! I love you!'",
+                  `<button onclick="location.reload()" style="grid-column: span 2;">REPLAY LEGEND</button>`);
+            
+            celebrate();
+        }
+
+        function celebrate() {
+            setInterval(() => {
+                const f = document.createElement('div');
+                f.innerHTML = Math.random() > 0.5 ? "🪻" : "💖";
+                f.style.position = "fixed";
+                f.style.left = Math.random() * 100 + "vw";
+                f.style.bottom = "-50px";
+                f.style.fontSize = "30px";
+                f.style.transition = "4s linear";
+                f.style.zIndex = "200";
+                document.body.appendChild(f);
+                setTimeout(() => f.style.bottom = "110vh", 50);
+                setTimeout(() => f.remove(), 4000);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
